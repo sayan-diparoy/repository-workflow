@@ -1,0 +1,4 @@
+test_id,test_type,input_summary,expected_result,observed_result,status,evidence
+TC-01,Normal Case,"Valid run_id, stage, status, duration, seconds, version","Accepted and recorded cleanly","PR #3 and #5 merged cleanly into protected main","PASS","PR #3 and #5 merge screenshots"
+TC-02,Missing Input,"Blank/missing field kept without silent replacement","Flagged or preserved as missing without imputation","Kept original fields intact in practice-data.csv without silent edit","PASS","practice-data.csv and initial-work.md"
+TC-03,Constraint Violation,"Direct commit/push to protected main","Blocked from direct commit; requires branch + PR","GitHub blocked direct commit to main and prompted new branch/PR","PASS","Protected branch upload screenshot"
