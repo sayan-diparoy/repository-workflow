@@ -1,0 +1,31 @@
+name: CI Lint and Test Gates
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "develop", "feature/**" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check required files exist
+        run: |
+          test -f practice-data.csv
+          test -f initial-work.md
+          test -f README.md
+          test -f validation-template.csv
+          test -f scripts/validate_data.py
+
+      - name: Run data lint and validation gates
+        run: python scripts/validate_data.py
