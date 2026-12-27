@@ -29,3 +29,13 @@ jobs:
 
       - name: Run data lint and validation gates
         run: python scripts/validate_data.py
+
+      - name: Build non-root Docker image
+        run: docker build -t swynex-container-demo:latest .
+
+      - name: Run container and verify non-root user
+        run: |
+          USER_ID=$(docker run --rm --entrypoint id swynex-container-demo:latest -u)
+          echo "Container UID: $USER_ID"
+          test "$USER_ID" -ne 0
+          docker run --rm -e DATA_PATH=/app/practice-data.csv swynex-container-demo:latest
