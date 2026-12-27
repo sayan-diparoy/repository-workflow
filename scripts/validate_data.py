@@ -2,7 +2,7 @@ import csv
 import sys
 from pathlib import Path
 
-REQUIRED_COLUMNS = ["run_id", "stage", "status", "duration", "seconds", "version"]
+REQUIRED_COLUMNS = ["run_id", "stage", "status", "duration_seconds", "version"]
 
 def validate_csv(path: Path) -> dict:
     with path.open(newline="", encoding="utf-8") as f:
@@ -23,15 +23,14 @@ def validate_csv(path: Path) -> dict:
                 if val == "":
                     missing_cells += 1
 
-            for num_col in ("duration", "seconds"):
-                raw = (row.get(num_col) or "").strip()
-                if raw != "":
-                    try:
-                        num = float(raw)
-                        if num < 0:
-                            negative_durations += 1
-                    except ValueError:
-                        raise ValueError(f"Row {idx} invalid numeric {num_col}: {raw}")
+            raw = (row.get("duration_seconds") or "").strip()
+            if raw != "":
+                try:
+                    num = float(raw)
+                    if num < 0:
+                        negative_durations += 1
+                except ValueError:
+                    raise ValueError(f"Row {idx} invalid numeric duration_seconds: {raw}")
 
         return {
             "rows": len(rows),
@@ -50,7 +49,13 @@ def main():
         sys.exit(1)
 
     # Synthetic missing-input test gate (no silent imputation)
-    sample_missing = {"run_id": "R-999", "stage": "test", "status": "", "duration": "10", "seconds": "10", "version": "v1"}
+    sample_missing = {
+        "run_id": "R-999",
+        "stage": "test",
+        "status": "",
+        "duration_seconds": "10",
+        "version": "Version 1"
+    }
     assert sample_missing["status"] == "", "Missing value must stay blank"
     print("TEST_PASS: Normal, Missing Input, and Constraint gates verified")
 
