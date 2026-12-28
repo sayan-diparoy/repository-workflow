@@ -32,3 +32,16 @@ flowchart LR
 | VC-01 | Normal Case | Container builds and validates `practice-data.csv` cleanly | Passed validation in CI | PR #18 / Actions run screenshot |
 | VC-02 | Missing Input | Missing values are not silently imputed | Preserved/flagged without silent edit | `scripts/validate_data.py` check |
 | VC-03 | Constraint Violation | Runs as non-root user (`UID != 0`) and rejects invalid data | Verified non-root UID in CI | CI `id -u` check |
+## Deployment & Rollback Validation
+
+- **Workflow:** `.github/workflows/rollback-check.yml` verifies baseline data (`practice-data.csv`), simulates a failed deployment candidate, and rolls back to the known-good state.
+- **Inputs & assumptions:** Uses `practice-data.csv` as the baseline input; synthetic failure simulation runs in an isolated CI step without mutating repository history after rollback.
+- **Limitations:** Simulated CI rollback rather than live cloud/Kubernetes traffic shifting; secrets and production credentials are out of scope.
+
+### Rollback Validation Cases
+
+| Case | Type | Expected Result | Observed Result | Evidence |
+| --- | --- | --- | --- | --- |
+| VR-01 | Baseline Check | Known-good `practice-data.csv` passes validation | Passed in CI | `rollback-check.yml` baseline step |
+| VR-02 | Failed Deployment | Broken candidate is caught by validation gate | Failed as expected | CI candidate simulation log |
+| VR-03 | Rollback Recovery | Restored baseline passes validation again | Recovered cleanly | CI rollback screenshot/log |
