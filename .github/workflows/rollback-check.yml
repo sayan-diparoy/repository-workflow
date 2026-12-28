@@ -1,0 +1,12 @@
+        - name: Simulate failed deployment candidate
+         run: |
+          set -euo pipefail
+          cp practice-data.csv /tmp/backup-practice-data.csv
+          printf "invalid_col_only\n" > practice-data.csv
+          if python scripts/validate_data.py; then
+            echo "Candidate unexpectedly passed"
+            mv /tmp/backup-practice-data.csv practice-data.csv
+            exit 1
+          else
+            echo "CANDIDATE_STATUS=FAILED_AS_EXPECTED"
+          fi
